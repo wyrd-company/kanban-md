@@ -7,28 +7,31 @@ import (
 	"testing"
 )
 
-const repositoryAlpha = "sample-alpha"
+const (
+	repositoryAlpha = "sample-alpha"
+	repositoryBeta  = "sample-beta"
+)
 
 func TestRepositoryScopeCreateReadReplaceAndClear(t *testing.T) {
 	kanbanDir := initBoard(t)
 
 	var created taskJSON
-	commandResult := runKanbanJSON(t, kanbanDir, &created, "create", "Prepare seasonal display", "--repos", "sample-alpha,sample-beta")
+	commandResult := runKanbanJSON(t, kanbanDir, &created, "create", "Prepare seasonal display", "--repos", repositoryAlpha+","+repositoryBeta)
 	if commandResult.exitCode != 0 {
 		t.Fatalf("create --repos failed: %s", commandResult.stderr)
 	}
-	assertRepos(t, created.Repos, []string{repositoryAlpha, "sample-beta"})
+	assertRepos(t, created.Repos, []string{repositoryAlpha, repositoryBeta})
 
 	var shown taskJSON
 	runKanbanJSON(t, kanbanDir, &shown, "show", "1")
-	assertRepos(t, shown.Repos, []string{repositoryAlpha, "sample-beta"})
+	assertRepos(t, shown.Repos, []string{repositoryAlpha, repositoryBeta})
 
 	var listed []taskJSON
 	runKanbanJSON(t, kanbanDir, &listed, "list")
 	if len(listed) != 1 {
 		t.Fatalf("list returned %d tasks, want 1", len(listed))
 	}
-	assertRepos(t, listed[0].Repos, []string{repositoryAlpha, "sample-beta"})
+	assertRepos(t, listed[0].Repos, []string{repositoryAlpha, repositoryBeta})
 
 	var replaced taskJSON
 	runKanbanJSON(t, kanbanDir, &replaced, "edit", "1", "--repos", "sample-gamma")
@@ -90,7 +93,7 @@ func TestRepositoryScopeSetAndClearConflict(t *testing.T) {
 	kanbanDir := initBoard(t)
 	mustCreateTask(t, kanbanDir, "Conflict target", "--repos", repositoryAlpha)
 
-	errorResponse := runKanbanJSONError(t, kanbanDir, "edit", "1", "--repos", "sample-beta", "--clear-repos")
+	errorResponse := runKanbanJSONError(t, kanbanDir, "edit", "1", "--repos", repositoryBeta, "--clear-repos")
 	if errorResponse.Code != codeStatusConflict {
 		t.Fatalf("code = %q, want %q", errorResponse.Code, codeStatusConflict)
 	}
