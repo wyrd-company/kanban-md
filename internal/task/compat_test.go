@@ -282,3 +282,32 @@ func TestCompatV1TaskWithoutClaimAndClass(t *testing.T) {
 		t.Errorf("Class = %q, want empty", tk.Class)
 	}
 }
+
+func TestCompatV1TaskWithRepositoryScope(t *testing.T) {
+	path := filepath.Join(v1FixtureDir, "007-with-repos.md")
+	tk, err := Read(path)
+	if err != nil {
+		t.Fatalf("Read() v1 task with repository scope: %v", err)
+	}
+
+	want := []string{"sample-alpha", "sample-beta"}
+	if len(tk.Repos) != len(want) {
+		t.Fatalf("Repos = %v, want %v", tk.Repos, want)
+	}
+	for index := range want {
+		if tk.Repos[index] != want[index] {
+			t.Fatalf("Repos = %v, want %v", tk.Repos, want)
+		}
+	}
+}
+
+func TestCompatV1TaskWithoutRepositoryScope(t *testing.T) {
+	path := filepath.Join(v1FixtureDir, "002-design-api.md")
+	tk, err := Read(path)
+	if err != nil {
+		t.Fatalf("Read() v1 task without repository scope: %v", err)
+	}
+	if tk.Repos != nil {
+		t.Fatalf("Repos = %v, want absent", tk.Repos)
+	}
+}

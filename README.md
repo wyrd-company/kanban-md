@@ -155,6 +155,9 @@ created: 2026-02-07T10:30:00Z
 updated: 2026-02-07T10:30:00Z
 tags:
   - devops
+repos:
+  - sample-alpha
+  - sample-beta
 ---
 
 Optional body with more detail, context, or notes.
@@ -171,6 +174,11 @@ anchors, aliases, YAML merges, explicit tags, non-string mapping keys, or other
 unsupported YAML syntax are outside the preservation boundary. They do not
 prevent kanban-md from loading or updating the task, but their representation
 after an update is not guaranteed.
+
+`repos` is optional task scope. When present, it is a non-empty list of unique
+repository identifiers. Each identifier starts with an alphanumeric character
+and may then contain alphanumerics, `.`, `_`, or `-`. Use `edit --repos` to
+replace the complete list and `edit --clear-repos` to remove it.
 
 The `config.yml` tracks board settings:
 
@@ -248,6 +256,7 @@ kanban-md create --title "My task" --description "Details here" [FLAGS]
 | `--priority` | medium | Priority level |
 | `--assignee` | | Person assigned |
 | `--tags` | | Comma-separated tags |
+| `--repos` | | Comma-separated repository identifiers |
 | `--due` | | Due date (YYYY-MM-DD) |
 | `--estimate` | | Time estimate (e.g. 4h, 2d) |
 | `--class` | standard | Class of service (expedite, fixed-date, standard, intangible) |
@@ -339,6 +348,8 @@ kanban-md edit 1,2,3 --priority high  # batch edit
 | `--assignee` | New assignee |
 | `--add-tag` | Add tags (comma-separated) |
 | `--remove-tag` | Remove tags (comma-separated) |
+| `--repos` | Replace the complete repository scope (comma-separated) |
+| `--clear-repos` | Remove the repository scope |
 | `--due` | New due date (YYYY-MM-DD) |
 | `--clear-due` | Remove due date |
 | `--estimate` | New time estimate |

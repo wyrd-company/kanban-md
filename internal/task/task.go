@@ -19,6 +19,7 @@ type Task struct {
 	Completed   *time.Time `yaml:"completed,omitempty" json:"completed,omitempty"`
 	Assignee    string     `yaml:"assignee,omitempty" json:"assignee,omitempty"`
 	Tags        []string   `yaml:"tags,omitempty" json:"tags,omitempty"`
+	Repos       []string   `yaml:"repos,omitempty" json:"repos,omitempty"`
 	Due         *date.Date `yaml:"due,omitempty" json:"due,omitempty"`
 	Estimate    string     `yaml:"estimate,omitempty" json:"estimate,omitempty"`
 	Parent      *int       `yaml:"parent,omitempty" json:"parent,omitempty"`

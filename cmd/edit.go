@@ -30,6 +30,8 @@ func init() {
 	editCmd.Flags().String("assignee", "", "new assignee")
 	editCmd.Flags().StringSlice("add-tag", nil, "add tags")
 	editCmd.Flags().StringSlice("remove-tag", nil, "remove tags")
+	editCmd.Flags().StringSlice("repos", nil, "replace repository scope (comma-separated)")
+	editCmd.Flags().Bool("clear-repos", false, "clear repository scope")
 	editCmd.Flags().String("due", "", "new due date (YYYY-MM-DD)")
 	editCmd.Flags().Bool("clear-due", false, "clear due date")
 	editCmd.Flags().String("estimate", "", "new time estimate")
@@ -155,6 +157,7 @@ func applyEditFlags(cmd *cobra.Command, t *task.Task, cfg *config.Config) (bool,
 	for _, fn := range []func(*cobra.Command, *task.Task) (bool, error){
 		applyTimestampFlags,
 		applyTagDueFlags,
+		applyRepositoryFlags,
 		applyDepFlags,
 		applyBlockFlags,
 	} {
@@ -168,6 +171,27 @@ func applyEditFlags(cmd *cobra.Command, t *task.Task, cfg *config.Config) (bool,
 	}
 
 	return changed, nil
+}
+
+func applyRepositoryFlags(cmd *cobra.Command, t *task.Task) (bool, error) {
+	reposSet := cmd.Flags().Changed("repos")
+	clearRepos, _ := cmd.Flags().GetBool("clear-repos")
+	if reposSet && clearRepos {
+		return false, clierr.New(clierr.StatusConflict, "cannot use --repos and --clear-repos together")
+	}
+	if reposSet {
+		repos, _ := cmd.Flags().GetStringSlice("repos")
+		if err := task.ValidateRepositories(repos); err != nil {
+			return false, err
+		}
+		t.Repos = repos
+		return true, nil
+	}
+	if clearRepos {
+		t.Repos = nil
+		return true, nil
+	}
+	return false, nil
 }
 
 func applySimpleEditFlags(cmd *cobra.Command, t *task.Task, cfg *config.Config) (bool, error) {

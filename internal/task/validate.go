@@ -1,12 +1,38 @@
 package task
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/antopolskiy/kanban-md/internal/clierr"
 )
+
+var repositoryIdentifier = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+
+// ValidateRepositories checks that a present repository scope is non-empty,
+// contains valid identifiers, and does not repeat an identifier.
+func ValidateRepositories(repos []string) error {
+	if len(repos) == 0 {
+		return clierr.New(clierr.InvalidInput, "repos must contain at least one repository identifier")
+	}
+
+	seen := make(map[string]struct{}, len(repos))
+	for _, repo := range repos {
+		if !repositoryIdentifier.MatchString(repo) {
+			return clierr.Newf(clierr.InvalidInput, "invalid repository identifier %q", repo).
+				WithDetails(map[string]any{"repository": repo})
+		}
+		if _, exists := seen[repo]; exists {
+			return clierr.Newf(clierr.InvalidInput, "duplicate repository identifier %q", repo).
+				WithDetails(map[string]any{"repository": repo})
+		}
+		seen[repo] = struct{}{}
+	}
+
+	return nil
+}
 
 // ValidateStatus checks that a status is in the allowed list.
 func ValidateStatus(status string, allowed []string) error {

@@ -88,6 +88,7 @@ type taskJSON struct {
 	Priority    string   `json:"priority"`
 	Assignee    string   `json:"assignee,omitempty"`
 	Tags        []string `json:"tags,omitempty"`
+	Repos       []string `json:"repos,omitempty"`
 	Due         string   `json:"due,omitempty"`
 	Estimate    string   `json:"estimate,omitempty"`
 	Body        string   `json:"body,omitempty"`

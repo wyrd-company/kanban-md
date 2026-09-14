@@ -232,6 +232,7 @@ type CreateParams struct {
 	Class     string // empty = config default
 	Assignee  string
 	Tags      []string
+	Repos     []string
 	Body      string
 	Due       *date.Date
 	Estimate  string
@@ -344,6 +345,17 @@ func applyCreateParams(cfg *config.Config, t *task.Task, p CreateParams, now tim
 		t.ClaimedBy = p.Claimant
 		t.ClaimedAt = &now
 	}
+	return applyCreateRepositories(t, p.Repos)
+}
+
+func applyCreateRepositories(t *task.Task, repos []string) error {
+	if repos == nil {
+		return nil
+	}
+	if err := task.ValidateRepositories(repos); err != nil {
+		return err
+	}
+	t.Repos = repos
 	return nil
 }
 

@@ -9,6 +9,8 @@ import (
 	"strings"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/antopolskiy/kanban-md/internal/clierr"
 )
 
 const fileMode = 0o600
@@ -27,10 +29,19 @@ func Read(path string) (*Task, error) {
 	if err != nil {
 		return nil, fmt.Errorf("parsing %s: %w", path, err)
 	}
+	repositoriesDeclared, err := hasRepositoriesDeclaration(fm)
+	if err != nil {
+		return nil, fmt.Errorf("parsing frontmatter in %s: %w", path, err)
+	}
 
 	var t Task
 	if err := yaml.Unmarshal(fm, &t); err != nil {
 		return nil, fmt.Errorf("parsing frontmatter in %s: %w", path, err)
+	}
+	if repositoriesDeclared {
+		if err := ValidateRepositories(t.Repos); err != nil {
+			return nil, fmt.Errorf("parsing frontmatter in %s: %w", path, err)
+		}
 	}
 	if err := validateRequiredFields(&t); err != nil {
 		return nil, fmt.Errorf("parsing frontmatter in %s: %w", path, err)
@@ -44,6 +55,12 @@ func Read(path string) (*Task, error) {
 
 // Write serializes a task to a markdown file with YAML frontmatter.
 func Write(path string, t *Task) error {
+	if t.Repos != nil {
+		if err := ValidateRepositories(t.Repos); err != nil {
+			return fmt.Errorf("validating repos: %w", err)
+		}
+	}
+
 	fm, err := yaml.Marshal(t)
 	if err != nil {
 		return fmt.Errorf("marshaling frontmatter: %w", err)
@@ -74,6 +91,29 @@ func Write(path string, t *Task) error {
 	}
 
 	return nil
+}
+
+// hasRepositoriesDeclaration distinguishes an absent repos field from a
+// present value and rejects non-list values before typed decoding.
+func hasRepositoriesDeclaration(frontmatter []byte) (bool, error) {
+	var document yaml.Node
+	if err := yaml.Unmarshal(frontmatter, &document); err != nil {
+		return false, err
+	}
+	if len(document.Content) == 0 || document.Content[0].Kind != yaml.MappingNode {
+		return false, nil
+	}
+	mapping := document.Content[0]
+	for index := 0; index+1 < len(mapping.Content); index += 2 {
+		if mapping.Content[index].Value != "repos" {
+			continue
+		}
+		if mapping.Content[index+1].Kind != yaml.SequenceNode {
+			return false, clierr.New(clierr.InvalidInput, "repos must be a YAML list")
+		}
+		return true, nil
+	}
+	return false, nil
 }
 
 // splitFrontmatter splits a markdown file into YAML frontmatter and body.

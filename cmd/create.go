@@ -37,6 +37,7 @@ func init() {
 	createCmd.Flags().String("priority", "", "task priority (default from config)")
 	createCmd.Flags().String("assignee", "", "task assignee")
 	createCmd.Flags().StringSlice("tags", nil, "comma-separated tags")
+	createCmd.Flags().StringSlice("repos", nil, "comma-separated repository identifiers")
 	createCmd.Flags().SetNormalizeFunc(func(_ *pflag.FlagSet, name string) pflag.NormalizedName {
 		switch name {
 		case "tag":
@@ -137,6 +138,9 @@ func buildCreateParams(cmd *cobra.Command, title string) (board.CreateParams, er
 	p.Class, _ = cmd.Flags().GetString("class")
 	p.Assignee, _ = cmd.Flags().GetString("assignee")
 	p.Tags, _ = cmd.Flags().GetStringSlice("tags")
+	if cmd.Flags().Changed("repos") {
+		p.Repos, _ = cmd.Flags().GetStringSlice("repos")
+	}
 	p.Body, _ = cmd.Flags().GetString("body")
 	p.Estimate, _ = cmd.Flags().GetString("estimate")
 	p.Claimant, _ = cmd.Flags().GetString("claim")
